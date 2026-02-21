@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>LIPELLE Beauty AR</title>
+<!-- A-Frame -->
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+<style>
+body {
+    text-align: center;
+    font-family: Arial, sans-serif;
+    background: #fff5f7;
+    margin: 0;
+}
+
+/* Brand Header */
+.header {
+    background: linear-gradient(to right, #800026, #b3003b);
+    color: white;
+    padding: 15px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.tagline {
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.launch {
+    background: gold;
+    color: black;
+    padding: 5px;
+    font-weight: bold;
+}
+
+/* Camera */
+.container {
+    position: relative;
+    width: 480px;
+    margin: 20px auto;
+}
+
+video, canvas {
+    position: absolute;
+    width: 480px;
+    height: 360px;
+    border-radius: 10px;
+}
+
+/* Shade Section */
+.shades {
+    margin-top: 380px;
+}
+
+button {
+    padding: 8px 14px;
+    margin: 5px;
+    background: #b3003b;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #800026;
+}
+
+/* Product Description */
+.description {
+    margin-top: 15px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #c03e65;
+}
+
+/* CTA */
+.cta {
+    margin-top: 15px;
+    background: #ffe6ec;
+    padding: 10px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>LIPELLE</h1>
+    <div class="tagline">Where Confidence Meets Color</div>
+</div>
+
+<div class="launch">
+     NEW 2026 Matte Luxe Collection Limited Edition 
+</div>
+
+<div class="container">
+    <video id="video" autoplay playsinline></video>
+    <canvas id="canvas"></canvas>
+</div>
+
+<div class="shades">
+    <h3>Try Your Perfect Shade</h3>
+
+    
+
+    <!-- 5 Nude Glossy Shades -->
+    <button onclick="selectShade('#6C1C26','Velvet Nude','Soft warm nude  Glossy everyday elegance')">Velvet Nude</button>
+
+    <button onclick="selectShade('#57114D','classy wine','Natural wine nude  Fresh glossy finish')">classy wine</button>
+
+    <button onclick="selectShade('#9E1D4C','Rosewood Nude','Muted rosy nude  Subtle glossy charm')">Rosewood Nude</button>
+
+    <button onclick="selectShade('#945447','Baddie brown','Warm caramel nude Glossy sun-kissed tone')">Baddie brown</button>
+
+    <button onclick="selectShade('#8C5A4B','Mocha Shine','Deep mocha nude  Rich glossy statement')">Mocha Shine</button>
+
+    <button onclick="selectShade('#D10F63','Crimson Kiss',' confidence in every swipe')">Crimson Kiss</button>
+
+    <button onclick="selectShade('#990019','Plum',' silent power')">Plum</button>
+
+    <button onclick="selectShade('#430102','Royal amethyst','where power meets elegance')">Royal amethyst</button>
+
+    <button onclick="selectShade('#c81200','Golden Mariegold','Glow Like Sunset Fire')">Golden mariegold</button>
+</div>
+
+<div class="description" id="shadeInfo">
+    Select a shade to see its personality.
+</div>
+
+<div class="cta">
+    Experience Before You Buy vailable Now Online
+</div>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const shadeInfo = document.getElementById("shadeInfo");
+
+let selectedColor = "#D8A39D";
+
+function selectShade(color, name, desc){
+    selectedColor = color;
+    shadeInfo.innerHTML =  name +  desc;
+}
+
+const lips = [
+61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291,
+146, 91, 181, 84, 17, 314, 405, 321, 375
+];
+
+const faceMesh = new FaceMesh({
+    locateFile: (file) => {
+        return `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`;
+    }
+});
+
+faceMesh.setOptions({
+    maxNumFaces: 1,
+    refineLandmarks: true
+});
+
+faceMesh.onResults(results => {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
+
+    if (results.multiFaceLandmarks.length > 0) {
+        const landmarks = results.multiFaceLandmarks[0];
+
+        ctx.beginPath();
+
+        lips.forEach((i, index) => {
+            const x = landmarks[i].x * canvas.width;
+            const y = landmarks[i].y * canvas.height;
+            if (index === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        });
+
+        ctx.closePath();
+        ctx.fillStyle = selectedColor;
+        ctx.globalAlpha = 0.6;
+        ctx.fill();
+        ctx.globalAlpha = 1.0;
+    }
+});
+
+const camera = new Camera(video, {
+    onFrame: async () => {
+        await faceMesh.send({ image: video });
+    },
+    width: 480,
+    height: 360
+});
+
+camera.start();
+</script>
+
+</body>
+</html>
